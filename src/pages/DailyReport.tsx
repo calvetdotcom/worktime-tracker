@@ -75,13 +75,19 @@ export default function DailyReport({ currentUser, isAdmin, records }: DailyRepo
 
   const level1Data = useMemo(() => {
     const map: Record<string, number> = {};
-    dayRecords.forEach((r) => { map[r.level1] = (map[r.level1] || 0) + r.durationMinutes; });
+    dayRecords.filter((r) => r.level1 !== 'Leave').forEach((r) => { map[r.level1] = (map[r.level1] || 0) + r.durationMinutes; });
     return Object.entries(map).map(([name, value]) => ({ name, value: Number((value / 60).toFixed(1)) }));
   }, [dayRecords]);
 
   const level2Data = useMemo(() => {
     const map: Record<string, number> = {};
     dayRecords.forEach((r) => { map[r.level2] = (map[r.level2] || 0) + r.durationMinutes; });
+    return Object.entries(map).map(([name, value]) => ({ name, value: Number((value / 60).toFixed(1)) }));
+  }, [dayRecords]);
+
+  const level3Data = useMemo(() => {
+    const map: Record<string, number> = {};
+    dayRecords.filter((r) => r.level1 !== 'Leave').forEach((r) => { map[r.level3] = (map[r.level3] || 0) + r.durationMinutes; });
     return Object.entries(map).map(([name, value]) => ({ name, value: Number((value / 60).toFixed(1)) }));
   }, [dayRecords]);
 
@@ -172,6 +178,21 @@ export default function DailyReport({ currentUser, isAdmin, records }: DailyRepo
                     <CartesianGrid strokeDasharray="3 3" horizontal={false} />
                     <XAxis type="number" unit="h" /><YAxis dataKey="name" type="category" width={140} tick={{ fontSize: 11 }} />
                     <Tooltip formatter={(v: number) => `${v}h`} /><Bar dataKey="value" fill="#2563eb" radius={[0, 4, 4, 0]} />
+                  </BarChart>
+                </ResponsiveContainer>
+              </div>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader className="pb-2"><CardTitle className="text-base">By Category (Level 3)</CardTitle></CardHeader>
+            <CardContent>
+              <div className="h-56">
+                <ResponsiveContainer width="100%" height="100%">
+                  <BarChart data={level3Data} layout="vertical" margin={{ left: 20, right: 20 }}>
+                    <CartesianGrid strokeDasharray="3 3" horizontal={false} />
+                    <XAxis type="number" unit="h" /><YAxis dataKey="name" type="category" width={100} tick={{ fontSize: 11 }} />
+                    <Tooltip formatter={(v: number) => `${v}h`} /><Bar dataKey="value" fill="#0891b2" radius={[0, 4, 4, 0]} />
                   </BarChart>
                 </ResponsiveContainer>
               </div>
