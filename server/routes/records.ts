@@ -36,25 +36,6 @@ router.post('/', authMiddleware, (req: AuthRequest, res) => {
 
   res.status(201).json({ id, success: true });
 });
-router.post('/', authMiddleware, (req: AuthRequest, res) => {
-  const { date, startTime, endTime, durationMinutes, engineer, level1, level2, level3, note } = req.body;
-
-  if (!date || !startTime || !endTime || !level1 || !level2 || !level3) {
-    res.status(400).json({ error: 'Missing required fields' });
-    return;
-  }
-
-  const targetEngineer = req.user!.isAdmin ? (engineer || req.user!.name) : req.user!.name;
-  const isOvertime = isHoliday(date) ? 1 : 0;
-  const id = crypto.randomUUID();
-
-  db.prepare(`
-    INSERT INTO work_records (id, engineer, date, start_time, end_time, duration_minutes, level1, level2, level3, note, is_overtime)
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-  `).run(id, targetEngineer, date, startTime, endTime, durationMinutes, level1, level2, level3, note || '', isOvertime);
-
-  res.status(201).json({ id, success: true });
-});
 
 // List records
 router.get('/', authMiddleware, (req: AuthRequest, res) => {

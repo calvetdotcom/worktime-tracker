@@ -39,7 +39,23 @@ export default function DailyReport({ currentUser, isAdmin, records }: DailyRepo
   const totalHours = (totalMinutes / 60).toFixed(1);
 
   const isWork = isWorkday(date);
-  const availableHours = isWork ? 8 : 0;
+
+  // Calculate available hours: all engineers not on leave × 8h for workdays
+  const allDayRecords = records.filter((r) => r.date === date);
+  const engineersOnLeave = new Set(
+    allDayRecords.filter((r) => r.level1 === 'Leave').map((r) => r.engineer)
+  );
+  const activeEngineers = engineerFilter
+    ? 1
+    : ENGINEERS.length - engineersOnLeave.size;
+
+  let availableHours = isWork ? activeEngineers * 8 : 0;
+  // On non-workdays, add overtime hours to available
+  if (!isWork) {
+    const overtimeMinutes = allDayRecords.reduce((sum, r) => sum + r.durationMinutes, 0);
+    availableHours += overtimeMinutes / 60;
+  }
+
   const actualHours = totalMinutes / 60;
   const diffHours = actualHours - availableHours;
 

@@ -42,8 +42,19 @@ export default function WeeklyReport({ currentUser, isAdmin, records }: WeeklyRe
   const totalHours = (totalMinutes / 60).toFixed(1);
 
   const weekDays = Array.from({ length: 7 }, (_, i) => format(addDays(weekStart, i), 'yyyy-MM-dd'));
+
+  // Calculate available minutes considering engineers on leave for All Engineers view
   let availableMinutes = 0;
-  weekDays.forEach((day) => { if (isWorkday(day)) availableMinutes += 8 * 60; });
+  weekDays.forEach((day) => {
+    const dayAllRecords = records.filter((r) => r.date === day);
+    const engineersOnLeave = new Set(
+      dayAllRecords.filter((r) => r.level1 === 'Leave').map((r) => r.engineer)
+    );
+    const activeEngineers = engineerFilter ? 1 : ENGINEERS.length - engineersOnLeave.size;
+    if (isWorkday(day)) {
+      availableMinutes += activeEngineers * 8 * 60;
+    }
+  });
   const overtimeMinutes = weekRecords.filter((r) => !isWorkday(r.date)).reduce((sum, r) => sum + r.durationMinutes, 0);
   availableMinutes += overtimeMinutes;
 
@@ -52,12 +63,20 @@ export default function WeeklyReport({ currentUser, isAdmin, records }: WeeklyRe
 
   const dailyData = useMemo(() => {
     return weekDays.map((day, i) => {
-      const dayRecords = weekRecords.filter((r) => r.date === day);
-      const dayMinutes = dayRecords.reduce((s, r) => s + r.durationMinutes, 0);
-      const dayAvailable = isWorkday(day) ? 8 : 0;
-      return { day: DAY_LABELS[i], actual: Number((dayMinutes / 60).toFixed(1)), available: dayAvailable, fullDate: day };
+      const dayRecordsFiltered = weekRecords.filter((r) => r.date === day);
+      const dayMinutes = dayRecordsFiltered.reduce((s, r) => s + r.durationMinutes, 0);
+      const dayAllRecords = records.filter((r) => r.date === day);
+      const engineersOnLeave = new Set(
+        dayAllRecords.filter((r) => r.level1 === 'Leave').map((r) => r.engineer)
+      );
+      const activeEngineers = engineerFilter ? 1 : ENGINEERS.length - engineersOnLeave.size;
+      let dayAvailable = isWorkday(day) ? activeEngineers * 8 : 0;
+      if (!isWorkday(day)) {
+        dayAvailable += dayMinutes / 60;
+      }
+      return { day: DAY_LABELS[i], actual: Number((dayMinutes / 60).toFixed(1)), available: Number(dayAvailable.toFixed(1)), fullDate: day };
     });
-  }, [weekRecords, weekDays]);
+  }, [weekRecords, weekDays, records, engineerFilter]);
 
   const level1Data = useMemo(() => {
     const map: Record<string, number> = {};

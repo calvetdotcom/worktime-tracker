@@ -41,8 +41,20 @@ export default function MonthlyReport({ currentUser, isAdmin, records }: Monthly
   const totalHours = (totalMinutes / 60).toFixed(1);
 
   const monthDays = eachDayOfInterval({ start: monthStart, end: monthEnd });
+
+  // Calculate available minutes considering engineers on leave for All Engineers view
   let availableMinutes = 0;
-  monthDays.forEach((day) => { if (isWorkday(format(day, 'yyyy-MM-dd'))) availableMinutes += 8 * 60; });
+  monthDays.forEach((day) => {
+    const dateStr = format(day, 'yyyy-MM-dd');
+    const dayAllRecords = records.filter((r) => r.date === dateStr);
+    const engineersOnLeave = new Set(
+      dayAllRecords.filter((r) => r.level1 === 'Leave').map((r) => r.engineer)
+    );
+    const activeEngineers = engineerFilter ? 1 : ENGINEERS.length - engineersOnLeave.size;
+    if (isWorkday(dateStr)) {
+      availableMinutes += activeEngineers * 8 * 60;
+    }
+  });
   const overtimeMinutes = monthRecords.filter((r) => !isWorkday(r.date)).reduce((sum, r) => sum + r.durationMinutes, 0);
   availableMinutes += overtimeMinutes;
 
@@ -54,12 +66,20 @@ export default function MonthlyReport({ currentUser, isAdmin, records }: Monthly
   const dailyData = useMemo(() => {
     return monthDays.map((day) => {
       const dateStr = format(day, 'yyyy-MM-dd');
-      const dayRecords = monthRecords.filter((r) => r.date === dateStr);
-      const dayMinutes = dayRecords.reduce((s, r) => s + r.durationMinutes, 0);
-      const dayAvailable = isWorkday(dateStr) ? 8 : 0;
-      return { day: format(day, 'dd'), actual: Number((dayMinutes / 60).toFixed(1)), available: dayAvailable, isWork: isWorkday(dateStr) };
+      const dayRecordsFiltered = monthRecords.filter((r) => r.date === dateStr);
+      const dayMinutes = dayRecordsFiltered.reduce((s, r) => s + r.durationMinutes, 0);
+      const dayAllRecords = records.filter((r) => r.date === dateStr);
+      const engineersOnLeave = new Set(
+        dayAllRecords.filter((r) => r.level1 === 'Leave').map((r) => r.engineer)
+      );
+      const activeEngineers = engineerFilter ? 1 : ENGINEERS.length - engineersOnLeave.size;
+      let dayAvailable = isWorkday(dateStr) ? activeEngineers * 8 : 0;
+      if (!isWorkday(dateStr)) {
+        dayAvailable += dayMinutes / 60;
+      }
+      return { day: format(day, 'dd'), actual: Number((dayMinutes / 60).toFixed(1)), available: Number(dayAvailable.toFixed(1)), isWork: isWorkday(dateStr) };
     });
-  }, [monthRecords, monthDays]);
+  }, [monthRecords, monthDays, records, engineerFilter]);
 
   const level1Data = useMemo(() => {
     const map: Record<string, number> = {};
