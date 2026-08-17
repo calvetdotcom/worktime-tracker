@@ -14,14 +14,8 @@ function canAccess(req: AuthRequest, engineer: string): boolean {
 router.post('/', authMiddleware, (req: AuthRequest, res) => {
   const { date, startTime, endTime, durationMinutes, engineer, level1, level2, level3, note } = req.body;
 
-  if (!date || !startTime || !endTime || !level1 || !level2) {
+  if (!date || !startTime || !endTime || !level1 || !level2 || !level3) {
     res.status(400).json({ error: 'Missing required fields' });
-    return;
-  }
-
-  // level3 is optional for Leave type
-  if (level1 !== 'Leave' && !level3) {
-    res.status(400).json({ error: 'Level 3 is required for non-leave records' });
     return;
   }
 
@@ -32,7 +26,7 @@ router.post('/', authMiddleware, (req: AuthRequest, res) => {
   db.prepare(`
     INSERT INTO work_records (id, engineer, date, start_time, end_time, duration_minutes, level1, level2, level3, note, is_overtime)
     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-  `).run(id, targetEngineer, date, startTime, endTime, durationMinutes, level1, level2, level3 || '', note || '', isOvertime);
+  `).run(id, targetEngineer, date, startTime, endTime, durationMinutes, level1, level2, level3, note || '', isOvertime);
 
   res.status(201).json({ id, success: true });
 });

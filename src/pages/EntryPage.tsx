@@ -19,6 +19,7 @@ import {
   LEVEL2_CATEGORIES,
   LEAVE_LEVEL2_CATEGORIES,
   LEVEL3_CATEGORIES,
+  LEAVE_LEVEL3_CATEGORIES,
 } from '@/data/categories';
 import { ENGINEERS } from '@/data/users';
 import { getDayTypeLabel, isWorkday } from '@/data/holidays';
@@ -64,13 +65,16 @@ export default function EntryPage({ currentUser, isAdmin, onAdd }: EntryPageProp
 
   const isLeave = level1 === 'Leave';
   const level2Options = isLeave ? LEAVE_LEVEL2_CATEGORIES : LEVEL2_CATEGORIES;
+  const level3Options = isLeave ? LEAVE_LEVEL3_CATEGORIES : LEVEL3_CATEGORIES;
+  const level3Label = isLeave ? 'Leave Period' : 'Category';
+  const level3Placeholder = isLeave ? 'Select period' : 'Select category';
 
   const dayType = getDayTypeLabel(date);
   const isOvertimeDay = !isWorkday(date);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    if (!level1 || !level2 || (!isLeave && !level3) || !engineer) return;
+    if (!level1 || !level2 || !level3 || !engineer) return;
 
     const duration = calculateDuration(startTime, endTime);
     if (duration <= 0) return;
@@ -83,7 +87,7 @@ export default function EntryPage({ currentUser, isAdmin, onAdd }: EntryPageProp
       engineer,
       level1,
       level2,
-      level3: isLeave ? '' : level3,
+      level3,
       note,
     });
 
@@ -181,24 +185,22 @@ export default function EntryPage({ currentUser, isAdmin, onAdd }: EntryPageProp
               </Select>
             </div>
 
-            {!isLeave && (
-              <div className="space-y-1.5">
-                <Label>Category (Level 3)</Label>
-                <Select value={level3} onValueChange={setLevel3}>
-                  <SelectTrigger><SelectValue placeholder="Select category" /></SelectTrigger>
-                  <SelectContent>
-                    {LEVEL3_CATEGORIES.map((c) => <SelectItem key={c} value={c}>{c}</SelectItem>)}
-                  </SelectContent>
-                </Select>
-              </div>
-            )}
+            <div className="space-y-1.5">
+              <Label>{level3Label} (Level 3)</Label>
+              <Select value={level3} onValueChange={setLevel3}>
+                <SelectTrigger><SelectValue placeholder={level3Placeholder} /></SelectTrigger>
+                <SelectContent>
+                  {level3Options.map((c) => <SelectItem key={c} value={c}>{c}</SelectItem>)}
+                </SelectContent>
+              </Select>
+            </div>
 
             <div className="space-y-1.5">
               <Label htmlFor="note">Note (Optional)</Label>
               <Textarea id="note" placeholder="Add any details..." value={note} onChange={(e) => setNote(e.target.value)} rows={2} />
             </div>
 
-            <Button type="submit" className="w-full" disabled={!level1 || !level2 || (!isLeave && !level3) || !engineer}>
+            <Button type="submit" className="w-full" disabled={!level1 || !level2 || !level3 || !engineer}>
               <Plus className="mr-1 h-4 w-4" />
               {saved ? 'Saved!' : 'Add Record'}
             </Button>

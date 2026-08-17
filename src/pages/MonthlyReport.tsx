@@ -42,17 +42,31 @@ export default function MonthlyReport({ currentUser, isAdmin, records }: Monthly
 
   const monthDays = eachDayOfInterval({ start: monthStart, end: monthEnd });
 
+  // Helper: calculate available hours for an engineer on a given day
+  function getEngineerAvailableHours(dayAllRecords: WorkRecord[], engineerName: string): number {
+    const leaveRecord = dayAllRecords.find(
+      (r) => r.engineer === engineerName && r.level1 === 'Leave'
+    );
+    if (leaveRecord) {
+      if (leaveRecord.level3 === 'AM' || leaveRecord.level3 === 'PM') return 4;
+      if (leaveRecord.level3 === 'Full Day') return 0;
+    }
+    return 8;
+  }
+
   // Calculate available minutes considering engineers on leave for All Engineers view
   let availableMinutes = 0;
   monthDays.forEach((day) => {
     const dateStr = format(day, 'yyyy-MM-dd');
     const dayAllRecords = records.filter((r) => r.date === dateStr);
-    const engineersOnLeave = new Set(
-      dayAllRecords.filter((r) => r.level1 === 'Leave').map((r) => r.engineer)
-    );
-    const activeEngineers = engineerFilter ? 1 : ENGINEERS.length - engineersOnLeave.size;
     if (isWorkday(dateStr)) {
-      availableMinutes += activeEngineers * 8 * 60;
+      if (engineerFilter) {
+        availableMinutes += getEngineerAvailableHours(dayAllRecords, engineerFilter) * 60;
+      } else {
+        ENGINEERS.forEach((eng) => {
+          availableMinutes += getEngineerAvailableHours(dayAllRecords, eng) * 60;
+        });
+      }
     }
   });
   const overtimeMinutes = monthRecords.filter((r) => !isWorkday(r.date)).reduce((sum, r) => sum + r.durationMinutes, 0);
@@ -69,11 +83,16 @@ export default function MonthlyReport({ currentUser, isAdmin, records }: Monthly
       const dayRecordsFiltered = monthRecords.filter((r) => r.date === dateStr);
       const dayMinutes = dayRecordsFiltered.reduce((s, r) => s + r.durationMinutes, 0);
       const dayAllRecords = records.filter((r) => r.date === dateStr);
-      const engineersOnLeave = new Set(
-        dayAllRecords.filter((r) => r.level1 === 'Leave').map((r) => r.engineer)
-      );
-      const activeEngineers = engineerFilter ? 1 : ENGINEERS.length - engineersOnLeave.size;
-      let dayAvailable = isWorkday(dateStr) ? activeEngineers * 8 : 0;
+      let dayAvailable = 0;
+      if (isWorkday(dateStr)) {
+        if (engineerFilter) {
+          dayAvailable = getEngineerAvailableHours(dayAllRecords, engineerFilter);
+        } else {
+          ENGINEERS.forEach((eng) => {
+            dayAvailable += getEngineerAvailableHours(dayAllRecords, eng);
+          });
+        }
+      }
       if (!isWorkday(dateStr)) {
         dayAvailable += dayMinutes / 60;
       }
