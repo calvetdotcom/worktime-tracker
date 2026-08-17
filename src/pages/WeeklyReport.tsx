@@ -75,6 +75,11 @@ export default function WeeklyReport({ currentUser, isAdmin, records }: WeeklyRe
   const availableHours = (availableMinutes / 60).toFixed(1);
   const diffHours = ((totalMinutes - availableMinutes) / 60).toFixed(1);
 
+  // Leave hours
+  const leaveMinutes = weekRecords.filter((r) => r.level1 === 'Leave').reduce((sum, r) => sum + r.durationMinutes, 0);
+  const leaveHours = (leaveMinutes / 60).toFixed(1);
+  const overtimeHours = (overtimeMinutes / 60).toFixed(1);
+
   const dailyData = useMemo(() => {
     return weekDays.map((day, i) => {
       const dayRecordsFiltered = weekRecords.filter((r) => r.date === day);
@@ -165,7 +170,16 @@ export default function WeeklyReport({ currentUser, isAdmin, records }: WeeklyRe
           <div className="h-4 w-full rounded-full bg-muted overflow-hidden flex">
             <div className="h-full bg-primary transition-all" style={{ width: `${Math.min((Number(totalHours) / Math.max(Number(availableHours), 1)) * 100, 100)}%` }} />
           </div>
-          <div className="mt-2 text-xs text-muted-foreground">Available = workdays × 8h + overtime hours</div>
+          <div className="mt-3 grid grid-cols-2 gap-2 text-center">
+            <div className="rounded-lg bg-amber-50 border border-amber-200 py-2">
+              <div className="text-xs text-muted-foreground">Overtime</div>
+              <div className="text-lg font-bold text-amber-700">{overtimeHours}h</div>
+            </div>
+            <div className="rounded-lg bg-rose-50 border border-rose-200 py-2">
+              <div className="text-xs text-muted-foreground">Leave</div>
+              <div className="text-lg font-bold text-rose-700">{leaveHours}h</div>
+            </div>
+          </div>
         </CardContent>
       </Card>
 
@@ -183,6 +197,21 @@ export default function WeeklyReport({ currentUser, isAdmin, records }: WeeklyRe
                     <XAxis dataKey="day" tick={{ fontSize: 12 }} /><YAxis unit="h" tick={{ fontSize: 12 }} /><Tooltip />
                     <Bar dataKey="available" fill="#94a3b8" radius={[4, 4, 0, 0]} name="Available" />
                     <Bar dataKey="actual" fill="#2563eb" radius={[4, 4, 0, 0]} name="Actual" />
+                  </BarChart>
+                </ResponsiveContainer>
+              </div>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader className="pb-2"><CardTitle className="text-base">By Category</CardTitle></CardHeader>
+            <CardContent>
+              <div className="h-48">
+                <ResponsiveContainer width="100%" height="100%">
+                  <BarChart data={level3Data} layout="vertical" margin={{ left: 20, right: 20 }}>
+                    <CartesianGrid strokeDasharray="3 3" horizontal={false} />
+                    <XAxis type="number" unit="h" tick={{ fontSize: 11 }} /><YAxis dataKey="name" type="category" width={100} tick={{ fontSize: 10 }} />
+                    <Tooltip formatter={(v: number) => `${v}h`} /><Bar dataKey="value" fill="#0891b2" radius={[0, 4, 4, 0]} />
                   </BarChart>
                 </ResponsiveContainer>
               </div>
@@ -216,21 +245,6 @@ export default function WeeklyReport({ currentUser, isAdmin, records }: WeeklyRe
                     <CartesianGrid strokeDasharray="3 3" horizontal={false} />
                     <XAxis type="number" unit="h" tick={{ fontSize: 11 }} /><YAxis dataKey="name" type="category" width={140} tick={{ fontSize: 10 }} />
                     <Tooltip formatter={(v: number) => `${v}h`} /><Bar dataKey="value" fill="#16a34a" radius={[0, 4, 4, 0]} />
-                  </BarChart>
-                </ResponsiveContainer>
-              </div>
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardHeader className="pb-2"><CardTitle className="text-base">By Category (Level 3)</CardTitle></CardHeader>
-            <CardContent>
-              <div className="h-48">
-                <ResponsiveContainer width="100%" height="100%">
-                  <BarChart data={level3Data} layout="vertical" margin={{ left: 20, right: 20 }}>
-                    <CartesianGrid strokeDasharray="3 3" horizontal={false} />
-                    <XAxis type="number" unit="h" tick={{ fontSize: 11 }} /><YAxis dataKey="name" type="category" width={100} tick={{ fontSize: 10 }} />
-                    <Tooltip formatter={(v: number) => `${v}h`} /><Bar dataKey="value" fill="#0891b2" radius={[0, 4, 4, 0]} />
                   </BarChart>
                 </ResponsiveContainer>
               </div>
