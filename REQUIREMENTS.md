@@ -33,7 +33,7 @@ Jack Xiao, Terry Nie, Jonathan Li, Penghui Li, Will Xu, Jeton Zhou, Ricky Zhang,
 
 ### 3.1 时间规则
 
-- 时间最小单位：**5分钟**
+- 时间最小单位：**15分钟**
 - 录入字段：日期、开始时间、结束时间（或时长）
 - 系统根据起止时间自动计算 `durationMinutes`
 
@@ -58,21 +58,17 @@ Jack Xiao, Terry Nie, Jonathan Li, Penghui Li, Will Xu, Jeton Zhou, Ricky Zhang,
 
 #### Level 2 — 工作类型
 
-| 选项 | 触发条件 |
-|------|---------|
-| Valve inspection | Level 1 ≠ Leave |
-| FA Report | Level 1 ≠ Leave |
-| Phone support | Level 1 ≠ Leave |
-| Meeting with customer | Level 1 ≠ Leave |
-| Meeting internal technical | Level 1 ≠ Leave |
-| Meeting internal non-technical | Level 1 ≠ Leave |
-| Training | Level 1 ≠ Leave |
-| Team Event | Level 1 ≠ Leave |
-| Others not work directly related | Level 1 ≠ Leave |
-| Annual Leave | Level 1 = Leave |
-| Sick Leave | Level 1 = Leave |
-| Compensation Leave | Level 1 = Leave |
-| Other Leave | Level 1 = Leave |
+| 选项 | 说明 | 触发条件 |
+|------|------|---------|
+| Valve inspection | 现场核心工作 | Level 1 ≠ Leave |
+| Documentation | 报告文档、邮件处理（FA Report + Email） | Level 1 ≠ Leave |
+| Customer Communication | 客户沟通（Phone support + Meeting with customer） | Level 1 ≠ Leave |
+| Internal Collaboration | 内部协作（Internal meetings + Training + Team Event） | Level 1 ≠ Leave |
+| Others | 其他非直接工作（如报销填报等） | Level 1 ≠ Leave |
+| Annual Leave | 年假 | Level 1 = Leave |
+| Sick Leave | 病假 | Level 1 = Leave |
+| Compensation Leave | 调休假 | Level 1 = Leave |
+| Other Leave | 其他假 | Level 1 = Leave |
 
 #### Level 3 — 项目/计费类别
 
@@ -90,7 +86,7 @@ Jack Xiao, Terry Nie, Jonathan Li, Penghui Li, Will Xu, Jeton Zhou, Ricky Zhang,
 ### 3.3 录入界面要求
 
 - Level 1 选择后，动态联动更新 Level 2 / Level 3 选项
-- 时间选择器支持 5 分钟粒度
+- 时间选择器支持 **15 分钟** 粒度
 - 表单验证：必填项、时间合理性（结束 > 开始）
 - 提交成功后显示提示
 
@@ -300,5 +296,5 @@ work_records (
 
 ---
 
-*文档版本：v1.0*
-*更新日期：2026-08-18*
+*文档版本：v1.1*
+*更新日期：2026-08-23*
