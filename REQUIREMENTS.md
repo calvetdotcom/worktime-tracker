@@ -15,7 +15,11 @@
 | **工程师** | 8名固定工程师，录入个人工时 |
 | **管理员 (Admin)** | 1名，可查看全部数据、重置密码 |
 
-### 2.2 工程师名单
+### 2.2 工程师名单（初始）
+
+Jack Xiao, Terry Nie, Jonathan Li, Penghui Li, Will Xu, Jeton Zhou, Ricky Zhang, Aaron Yao
+
+> 后续 Admin 可在管理界面随时 **增加 / 删除 / 重命名** 工程师。
 
 Jack Xiao, Terry Nie, Jonathan Li, Penghui Li, Will Xu, Jeton Zhou, Ricky Zhang, Aaron Yao
 
@@ -25,6 +29,8 @@ Jack Xiao, Terry Nie, Jonathan Li, Penghui Li, Will Xu, Jeton Zhou, Ricky Zhang,
 - 后续登录凭用户名 + 密码验证
 - **Admin** 用户名：`Admin`，初始密码：`3128`
 - Admin 可重置所有工程师密码
+- **Admin 可新增、删除、重命名工程师账户**
+- 密码存储需加密（bcrypt）
 - 密码存储需加密（bcrypt）
 
 ---
@@ -216,6 +222,18 @@ http://www.scio.gov.cn/zdgz/jj/202511/t20251110_938367.html
 ### 7.3 数据库表结构
 
 ```sql
+-- 用户表（含工程师 + Admin）
+users (id, username, display_name, password_hash, role, created_at)
+-- role: 'engineer' | 'admin'
+-- 工程师列表从此表读取，不再硬编码
+
+-- 工时记录表
+work_records (
+  id, engineer, date, start_time, end_time,
+  duration_minutes, level1, level2, level3,
+  created_at
+)
+```
 -- 用户表
 users (id, username, display_name, password_hash, role, created_at)
 
@@ -269,7 +287,7 @@ work_records (
 | Daily Report | 日报统计 + 图表 |
 | Weekly Report | 周报统计 + 图表 |
 | Monthly Report | 月报统计 + 图表 |
-| 管理面板（Admin） | 重置密码 |
+| 管理面板（Admin） | 重置密码、**新增/删除/重命名工程师** |
 
 ### 9.2 响应式
 
@@ -296,5 +314,6 @@ work_records (
 
 ---
 
-*文档版本：v1.1*
+*文档版本：v1.2*
+*更新日期：2026-08-23*
 *更新日期：2026-08-23*
